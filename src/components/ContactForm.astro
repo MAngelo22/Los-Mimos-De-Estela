@@ -1,0 +1,254 @@
+---
+const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER || '34600000000';
+const emailAddress = import.meta.env.PUBLIC_CONTACT_EMAIL || 'losmimosdeestela@gmail.com';
+---
+
+<form class="contact-form" id="contactForm" data-whatsapp={whatsappNumber} data-email={emailAddress}>
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="name">Nombre</label>
+      <input type="text" id="name" name="name" placeholder="Tu nombre" required />
+    </div>
+    <div class="form-group">
+      <label for="email">Tu email</label>
+      <input type="email" id="email" name="email" placeholder="tu@email.com" required />
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="product">Producto o idea</label>
+      <input
+        type="text"
+        id="product"
+        name="product"
+        placeholder="Ej: pendientes flor seca en tonos verde salvia"
+      />
+    </div>
+    <div class="form-group">
+      <label for="occasion">Para que ocasion es</label>
+      <select id="occasion" name="occasion">
+        <option value="">Selecciona una opcion</option>
+        <option value="Regalo">Regalo</option>
+        <option value="Evento especial">Evento especial</option>
+        <option value="Capricho personal">Capricho personal</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="message">Mensaje</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="6"
+      placeholder="Cuéntanos colores, estilo, cantidad o cualquier detalle que quieras incluir."
+      required
+    ></textarea>
+  </div>
+
+  <div class="note-grid">
+    <div>
+      <strong>Cuanto mas detalle, mejor</strong>
+      <p>Si tienes foto de referencia, puedes enviarla despues por WhatsApp o email.</p>
+    </div>
+    <div>
+      <strong>Sin compromiso</strong>
+      <p>Te respondemos con una propuesta y decides con calma si quieres seguir adelante.</p>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" id="sendWhatsapp" class="btn-whatsapp">Enviar por WhatsApp</button>
+    <button type="button" id="sendEmail" class="btn-email">Enviar por Email</button>
+  </div>
+  <p class="help">Se abrira tu app de WhatsApp o correo con el mensaje preparado.</p>
+</form>
+
+<script>
+  const form = document.getElementById('contactForm');
+  const whatsappBtn = document.getElementById('sendWhatsapp');
+  const emailBtn = document.getElementById('sendEmail');
+
+  async function getSettings() {
+    if (!(form instanceof HTMLElement)) return { whatsappNumber: '', contactEmail: '' };
+    if (form.dataset.settingsLoaded === 'true') {
+      return {
+        whatsappNumber: form.dataset.whatsapp || '',
+        contactEmail: form.dataset.email || '',
+      };
+    }
+    try {
+      const response = await fetch('/api/settings');
+      if (response.ok) {
+        const settings = await response.json();
+        form.dataset.whatsapp = settings.whatsappNumber || form.dataset.whatsapp || '';
+        form.dataset.email = settings.contactEmail || form.dataset.email || '';
+      }
+    } catch {
+      // Keep defaults from dataset.
+    }
+    form.dataset.settingsLoaded = 'true';
+    return {
+      whatsappNumber: form.dataset.whatsapp || '',
+      contactEmail: form.dataset.email || '',
+    };
+  }
+
+  function buildMessage() {
+    if (!(form instanceof HTMLFormElement)) return null;
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const product = String(data.get('product') || '').trim();
+    const occasion = String(data.get('occasion') || '').trim();
+    const message = String(data.get('message') || '').trim();
+
+    if (!name || !email || !message) {
+      alert('Completa nombre, email y mensaje.');
+      return null;
+    }
+
+    return {
+      subject: `Consulta de ${name}`,
+      text:
+        `Hola Estela,\n\nSoy ${name} (${email}).\n` +
+        `Producto/idea: ${product || 'Sin especificar'}\n` +
+        `Ocasion: ${occasion || 'Sin especificar'}\n\n` +
+        `Mensaje:\n${message}\n`,
+    };
+  }
+
+  whatsappBtn?.addEventListener('click', async () => {
+    const payload = buildMessage();
+    if (!payload || !(form instanceof HTMLElement)) return;
+    const settings = await getSettings();
+    const number = settings.whatsappNumber || form.dataset.whatsapp || '';
+    const encoded = encodeURIComponent(payload.text);
+    window.open(`https://wa.me/${number}?text=${encoded}`, '_blank');
+  });
+
+  emailBtn?.addEventListener('click', async () => {
+    const payload = buildMessage();
+    if (!payload || !(form instanceof HTMLElement)) return;
+    const settings = await getSettings();
+    const emailAddress = settings.contactEmail || form.dataset.email || '';
+    const subject = encodeURIComponent(payload.subject);
+    const body = encodeURIComponent(payload.text);
+    window.location.href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
+  });
+</script>
+
+<style>
+  .contact-form {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 248, 243, 0.86));
+    border: 1px solid var(--color-border);
+    border-radius: 1.4rem;
+    padding: 1.2rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .form-group {
+    margin-bottom: 0.85rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #5a4450;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 0.76rem 0.82rem;
+    border: 1px solid rgba(140, 70, 87, 0.16);
+    border-radius: 0.9rem;
+    font-family: inherit;
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--color-ink);
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid rgba(168, 92, 107, 0.18);
+    border-color: var(--color-brand);
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.35rem 0 1rem;
+  }
+
+  .note-grid div {
+    background: rgba(168, 92, 107, 0.06);
+    border: 1px solid rgba(140, 70, 87, 0.1);
+    border-radius: 1rem;
+    padding: 0.85rem;
+  }
+
+  .note-grid strong {
+    color: var(--color-brand-strong);
+  }
+
+  .note-grid p {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .form-actions button {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.72rem 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-whatsapp {
+    background: linear-gradient(120deg, #239f56, #31b665);
+    color: white;
+    box-shadow: 0 10px 18px rgba(35, 159, 86, 0.22);
+  }
+
+  .btn-email {
+    background: rgba(168, 92, 107, 0.12);
+    color: var(--color-brand-strong);
+    border-color: rgba(140, 70, 87, 0.16);
+  }
+
+  .form-actions button:hover {
+    transform: translateY(-1px);
+  }
+
+  .help {
+    margin-top: 0.65rem;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 760px) {
+    .form-grid,
+    .note-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,431 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const currentPath = Astro.url.pathname;
+const currentYear = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="description"
+      content="Los mimos de Estela: artesania hecha a mano con catalogo online y pedidos personalizados."
+    />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/png" href="/logo_mimos.png" />
+    <link rel="apple-touch-icon" href="/logo_mimos.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="bg-ornament" aria-hidden="true"></div>
+    <div class="texture-layer" aria-hidden="true"></div>
+    <nav>
+      <div class="nav-content">
+        <a href="/" class="logo" aria-label="Los mimos de Estela">
+          <img src="/logo_mimos.png" alt="Los mimos de Estela" class="logo-image" />
+          <span class="logo-copy">
+            <span class="logo-small">Los mimos de Estela</span>
+            <span class="logo-tag">Joyitas y detalles artesanales</span>
+          </span>
+        </a>
+        <div class="nav-links">
+          <a href="/" class={currentPath === '/' ? 'active-link' : ''}>Inicio</a>
+          <a href="/productos" class={currentPath === '/productos' ? 'active-link' : ''}>
+            Productos
+          </a>
+          <a href="/contacto" class={currentPath === '/contacto' ? 'active-link' : ''}>
+            Contacto
+          </a>
+          <a
+            href="https://www.instagram.com/losmimosdeestela/"
+            target="_blank"
+            rel="noreferrer"
+            class="instagram-link"
+          >
+            Instagram
+          </a>
+          <a
+            href="/contacto"
+            class={`cta-link ${currentPath === '/contacto' ? 'active-link' : ''}`}
+          >
+            Encargo a medida
+          </a>
+          <a href="/admin" class={`admin-link ${currentPath === '/admin' ? 'active-link' : ''}`}>
+            Admin
+          </a>
+        </div>
+      </div>
+    </nav>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p>&copy; {currentYear} Los mimos de Estela</p>
+      <p>Artesania personalizada para regalar, sorprender y guardar recuerdos bonitos.</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --color-bg: #f7f1e8;
+    --color-bg-soft: #fbf7f1;
+    --color-surface: rgba(255, 251, 246, 0.86);
+    --color-surface-strong: #ffffff;
+    --color-ink: #2d2331;
+    --color-ink-soft: #63545f;
+    --color-muted: #8b7a84;
+    --color-brand: #a85c6b;
+    --color-brand-strong: #8c4657;
+    --color-brand-soft: #f2d7db;
+    --color-accent: #d3a25f;
+    --color-accent-soft: #f5ead9;
+    --color-forest: #3a6d64;
+    --color-border: rgba(122, 86, 100, 0.16);
+    --shadow-soft: 0 14px 38px rgba(70, 36, 51, 0.08);
+    --shadow-strong: 0 28px 70px rgba(70, 36, 51, 0.14);
+    --max-width: 1180px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-family: 'Manrope', sans-serif;
+    color: var(--color-ink);
+    background: var(--color-bg);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  .bg-ornament {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(168, 92, 107, 0.16), transparent 30%),
+      radial-gradient(circle at 88% 16%, rgba(211, 162, 95, 0.17), transparent 28%),
+      radial-gradient(circle at 76% 84%, rgba(58, 109, 100, 0.13), transparent 30%),
+      linear-gradient(180deg, #f8f2e8 0%, #fbf7f1 43%, #f4ebe4 100%);
+  }
+
+  .bg-ornament::before,
+  .bg-ornament::after,
+  .texture-layer::before,
+  .texture-layer::after {
+    content: '';
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(52px);
+    pointer-events: none;
+    animation: drift 15s ease-in-out infinite;
+  }
+
+  .bg-ornament::before {
+    width: 32vw;
+    height: 32vw;
+    min-width: 180px;
+    min-height: 180px;
+    top: 14%;
+    left: -8%;
+    background: rgba(168, 92, 107, 0.14);
+  }
+
+  .bg-ornament::after {
+    width: 26vw;
+    height: 26vw;
+    min-width: 160px;
+    min-height: 160px;
+    bottom: 16%;
+    right: -5%;
+    animation-delay: 2s;
+    background: rgba(58, 109, 100, 0.14);
+  }
+
+  .texture-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.4;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at center, black 28%, transparent 86%);
+  }
+
+  .texture-layer::before {
+    width: 18vw;
+    height: 18vw;
+    top: 58%;
+    left: 4%;
+    background: rgba(211, 162, 95, 0.15);
+    animation-delay: 1.5s;
+  }
+
+  .texture-layer::after {
+    width: 22vw;
+    height: 22vw;
+    top: 9%;
+    right: 18%;
+    background: rgba(255, 255, 255, 0.2);
+    animation-delay: 3s;
+  }
+
+  @keyframes drift {
+    0% {
+      transform: translateY(0px) translateX(0px);
+    }
+    50% {
+      transform: translateY(-14px) translateX(8px);
+    }
+    100% {
+      transform: translateY(0px) translateX(0px);
+    }
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(12px);
+    background:
+      radial-gradient(circle at 0% 50%, rgba(168, 92, 107, 0.14), transparent 34%),
+      linear-gradient(
+        90deg,
+        rgba(255, 252, 248, 0.9),
+        rgba(252, 248, 242, 0.82),
+        rgba(255, 246, 238, 0.88)
+      );
+    border-bottom: 1px solid rgba(140, 70, 87, 0.14);
+  }
+
+  .nav-content {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0.95rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #6d3b49;
+    line-height: 1;
+    min-width: 190px;
+  }
+
+  .logo-image {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 10px 22px rgba(168, 92, 107, 0.16));
+  }
+
+  .logo-copy {
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .logo-small {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .logo-tag {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-top: 0.15rem;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: #4d3e48;
+    font-weight: 600;
+    padding: 0.48rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: 0.2s ease;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active-link {
+    color: var(--color-brand-strong);
+    background: rgba(168, 92, 107, 0.1);
+    border-color: rgba(140, 70, 87, 0.15);
+  }
+
+  .nav-links .admin-link {
+    background: linear-gradient(120deg, rgba(211, 162, 95, 0.22), rgba(255, 240, 217, 0.5));
+    color: #7f5630;
+    border-color: rgba(127, 86, 48, 0.14);
+  }
+
+  .nav-links .instagram-link {
+    background: linear-gradient(120deg, rgba(225, 48, 108, 0.18), rgba(253, 29, 29, 0.13));
+    color: #8b1546;
+    border-color: rgba(139, 21, 70, 0.14);
+  }
+
+  .nav-links .cta-link {
+    background: linear-gradient(120deg, var(--color-brand), #c77284);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 10px 24px rgba(168, 92, 107, 0.24);
+  }
+
+  .nav-links .cta-link:hover,
+  .nav-links .cta-link.active-link {
+    color: white;
+    background: linear-gradient(120deg, #974c5c, #bc6779);
+    border-color: transparent;
+  }
+
+  main {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+    flex: 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Cormorant Garamond', serif;
+    line-height: 1.05;
+    color: #3a2430;
+    letter-spacing: 0.01em;
+  }
+
+  p {
+    color: var(--color-ink-soft);
+  }
+
+  a,
+  button {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  section {
+    animation: reveal-up 0.5s ease both;
+  }
+
+  @keyframes reveal-up {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  footer {
+    border-top: 1px solid var(--color-border);
+    background:
+      radial-gradient(circle at 90% 100%, rgba(168, 92, 107, 0.18), transparent 30%),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(250, 241, 233, 0.9));
+    text-align: center;
+    padding: 1.3rem 1rem;
+    color: var(--color-muted);
+    display: grid;
+    gap: 0.28rem;
+    font-size: 0.93rem;
+  }
+
+  @media (max-width: 760px) {
+    .nav-content {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .logo {
+      min-width: 0;
+      gap: 0.55rem;
+    }
+
+    .logo-image {
+      width: 56px;
+      height: 56px;
+    }
+
+    .logo-small {
+      font-size: 1.12rem;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-tag {
+      font-size: 0.68rem;
+    }
+
+    .nav-links {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .nav-links a {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.74);
+      border-color: rgba(140, 70, 87, 0.14);
+      padding: 0.48rem 0.6rem;
+      font-size: 0.82rem;
+    }
+
+    main {
+      padding: 1rem 0.72rem 2rem;
+    }
+  }
+</style>

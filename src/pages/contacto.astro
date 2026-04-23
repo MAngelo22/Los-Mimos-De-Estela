@@ -1,0 +1,236 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getSiteSettings } from '../lib/siteSettings';
+
+const settings = await getSiteSettings();
+const whatsappNumber = settings.whatsappNumber;
+const emailAddress = settings.contactEmail;
+
+const ideas = [
+  'Pendientes con una combinacion concreta de color o acabado',
+  'Pulseras y detalles con nombres, fechas o significado personal',
+  'Regalos para cumpleanos, comuniones, bodas o agradecimientos',
+  'Piezas inspiradas en una foto, una referencia o una idea general',
+];
+
+const tips = [
+  'Tipo de pieza que buscas',
+  'Colores, estilo o materiales que te gustan',
+  'Cantidad aproximada si es para evento o regalo',
+  'Fecha en la que te gustaria tenerlo listo',
+];
+---
+
+<Layout title="Contacto - Los mimos de Estela">
+  <section class="contact-page">
+    <header class="contact-header">
+      <div>
+        <p class="eyebrow">Contacto directo</p>
+        <h1>Cuentame tu idea y la convertimos en un detalle bonito</h1>
+        <p>
+          Si quieres un producto del catalogo o un encargo mas personal, escribenos y te
+          responderemos con una propuesta clara para que todo sea facil desde el principio.
+        </p>
+      </div>
+
+      <div class="quick-actions">
+        <a id="quickWhatsapp" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">
+          WhatsApp
+        </a>
+        <a id="quickEmail" href={`mailto:${emailAddress}`}>Email</a>
+      </div>
+    </header>
+
+    <div class="cards">
+      <article class="card">
+        <h2>Que puedes pedir</h2>
+        <ul>
+          {ideas.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="card emphasis">
+        <h2>Para prepararte una propuesta mejor</h2>
+        <p>Si incluyes esta informacion, afinaremos mucho mas rapido:</p>
+        <ul>
+          {tips.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+
+    <section class="form-section">
+      <div class="form-copy">
+        <p class="eyebrow">Encargos y consultas</p>
+        <h2>Escribenos sin compromiso</h2>
+        <p>
+          Puedes usar el formulario para dejar el mensaje preparado y enviarlo por el canal que te
+          resulte mas comodo. Si ya tienes fotos de referencia, luego puedes adjuntarlas en la
+          conversacion.
+        </p>
+      </div>
+      <ContactForm />
+    </section>
+  </section>
+</Layout>
+
+<script>
+  async function refreshQuickActions() {
+    const whatsappLink = document.getElementById('quickWhatsapp');
+    const emailLink = document.getElementById('quickEmail');
+    if (!(whatsappLink instanceof HTMLAnchorElement)) return;
+    if (!(emailLink instanceof HTMLAnchorElement)) return;
+
+    try {
+      const response = await fetch('/api/settings');
+      if (!response.ok) return;
+      const settings = await response.json();
+      if (settings.whatsappNumber) {
+        whatsappLink.href = `https://wa.me/${settings.whatsappNumber}`;
+      }
+      if (settings.contactEmail) {
+        emailLink.href = `mailto:${settings.contactEmail}`;
+      }
+    } catch {
+      // Keep server-rendered links.
+    }
+  }
+
+  refreshQuickActions();
+</script>
+
+<style>
+  .contact-page {
+    display: grid;
+    gap: 1.05rem;
+  }
+
+  .contact-header,
+  .card,
+  .form-section {
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .contact-header {
+    border-radius: 1.7rem;
+    background:
+      radial-gradient(circle at top right, rgba(211, 162, 95, 0.16), transparent 24%),
+      linear-gradient(130deg, rgba(255, 255, 255, 0.92), rgba(248, 240, 233, 0.88));
+    padding: 1.3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-brand-strong);
+    margin-bottom: 0.45rem;
+    font-weight: 800;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.8vw, 3.4rem);
+    max-width: 14ch;
+  }
+
+  .contact-header p:last-child {
+    margin-top: 0.55rem;
+    max-width: 60ch;
+    line-height: 1.68;
+  }
+
+  .quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .quick-actions a {
+    text-decoration: none;
+    padding: 0.72rem 1rem;
+    border-radius: 999px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--color-brand-strong);
+    border: 1px solid rgba(140, 70, 87, 0.14);
+    box-shadow: 0 10px 20px rgba(140, 70, 87, 0.08);
+  }
+
+  .quick-actions a:hover {
+    transform: translateY(-2px);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0.9rem;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.84);
+    border-radius: 1.25rem;
+    padding: 1.08rem;
+  }
+
+  .card ul {
+    margin-top: 0.7rem;
+    padding-left: 1.1rem;
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .card.emphasis {
+    background: linear-gradient(180deg, rgba(242, 215, 219, 0.52), rgba(245, 234, 217, 0.62));
+  }
+
+  .card p {
+    margin-top: 0.48rem;
+  }
+
+  .form-section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+    gap: 1rem;
+    align-items: start;
+    border-radius: 1.5rem;
+    padding: 1.1rem;
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  .form-copy h2 {
+    font-size: 2rem;
+  }
+
+  .form-copy p:last-child {
+    margin-top: 0.45rem;
+    max-width: 42ch;
+  }
+
+  @media (max-width: 900px) {
+    .contact-header,
+    .cards,
+    .form-section {
+      grid-template-columns: 1fr;
+      display: grid;
+    }
+
+    .contact-header {
+      align-items: start;
+    }
+
+    h1 {
+      max-width: 100%;
+    }
+  }
+</style>

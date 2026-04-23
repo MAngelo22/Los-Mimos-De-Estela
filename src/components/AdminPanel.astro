@@ -1,0 +1,358 @@
+---
+interface Props {}
+---
+
+<div id="admin-panel" class="admin-panel hidden">
+  <div class="admin-header">
+    <h2>Panel de Administración</h2>
+    <button id="close-admin" class="close-btn">✕</button>
+  </div>
+
+  <div class="admin-content">
+    <div class="add-product-section">
+      <h3>Añadir Producto</h3>
+      <form id="product-form">
+        <div class="form-group">
+          <label for="title">Título:</label>
+          <input type="text" id="title" name="title" required>
+        </div>
+        <div class="form-group">
+          <label for="price">Precio:</label>
+          <input type="number" id="price" name="price" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="image">URL de Imagen:</label>
+          <input type="url" id="image" name="image" required>
+        </div>
+        <div class="form-group">
+          <label for="description">Descripción:</label>
+          <textarea id="description" name="description" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="category">Categoría:</label>
+          <select id="category" name="category" required>
+            <option value="">Selecciona una categoría</option>
+            <option value="Pendientes">Pendientes</option>
+            <option value="Collares">Collares</option>
+            <option value="Pulseras">Pulseras</option>
+            <option value="Llaveros">Llaveros</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Añadir Producto</button>
+      </form>
+    </div>
+
+    <div class="products-list-section">
+      <h3>Productos Existentes</h3>
+      <div id="products-list" class="products-list">
+        <p class="loading">Cargando productos...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="admin-btn" class="admin-btn">Administrar</button>
+
+<style>
+  .admin-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--color-secondary);
+    color: white;
+    border: none;
+    padding: 1rem 1.5rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 999;
+    transition: all 0.3s ease;
+  }
+
+  .admin-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .admin-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: flex-end;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+  }
+
+  .admin-panel.hidden {
+    display: none;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--color-text);
+  }
+
+  .admin-content {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    animation: slideInRight 0.3s ease;
+  }
+
+  @keyframes slideInRight {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .add-product-section,
+  .products-list-section {
+    padding: 1.5rem;
+  }
+
+  h3 {
+    margin-bottom: 1rem;
+    color: var(--color-text);
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  input,
+  textarea,
+  select {
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+
+  .btn-primary {
+    background: var(--color-secondary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+  }
+
+  .product-item {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1rem;
+    background: var(--color-bg-alt);
+  }
+
+  .product-item h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--color-text);
+  }
+
+  .product-item p {
+    margin: 0.25rem 0;
+    font-size: 0.9rem;
+    color: var(--color-secondary);
+  }
+
+  .product-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin: 0.5rem 0;
+  }
+
+  .product-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .btn-edit,
+  .btn-delete {
+    flex: 1;
+    padding: 0.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-edit {
+    background: var(--color-secondary);
+    color: white;
+  }
+
+  .btn-delete {
+    background: #e74c3c;
+    color: white;
+  }
+
+  .btn-edit:hover,
+  .btn-delete:hover {
+    opacity: 0.9;
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--color-secondary);
+  }
+</style>
+
+<script>
+  interface Product {
+    id: string;
+    title: string;
+    price: number;
+    image: string;
+    description: string;
+    category: string;
+  }
+
+  const adminBtn = document.getElementById('admin-btn');
+  const adminPanel = document.getElementById('admin-panel');
+  const closeBtn = document.getElementById('close-admin');
+  const productForm = document.getElementById('product-form') as HTMLFormElement;
+  const productsList = document.getElementById('products-list');
+
+  adminBtn?.addEventListener('click', () => {
+    adminPanel?.classList.remove('hidden');
+    loadProducts();
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    adminPanel?.classList.add('hidden');
+  });
+
+  adminPanel?.addEventListener('click', (e: MouseEvent) => {
+    if (e.target === adminPanel) {
+      adminPanel.classList.add('hidden');
+    }
+  });
+
+  productForm?.addEventListener('submit', async (e: Event) => {
+    e.preventDefault();
+
+    const formData = new FormData(productForm);
+    const product = {
+      title: formData.get('title') as string,
+      price: parseFloat(formData.get('price') as string),
+      image: formData.get('image') as string,
+      description: formData.get('description') as string,
+      category: formData.get('category') as string,
+    };
+
+    try {
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(product),
+      });
+
+      if (response.ok) {
+        productForm.reset();
+        loadProducts();
+      }
+    } catch (error) {
+      console.error('Error adding product:', error);
+    }
+  });
+
+  async function loadProducts() {
+    try {
+      const response = await fetch('/api/products');
+      const products: Product[] = await response.json();
+
+      productsList!.innerHTML = products.map(product => `
+        <div class="product-item">
+          <h4>${product.title}</h4>
+          <p style="color: var(--color-secondary); font-weight: 600;">${product.category}</p>
+          <p>Precio: €${product.price.toFixed(2)}</p>
+          <p>${product.description}</p>
+          <img src="${product.image}" alt="${product.title}">
+          <div class="product-actions">
+            <button class="btn-delete" onclick="deleteProduct('${product.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (error) {
+      console.error('Error loading products:', error);
+      productsList!.innerHTML = '<p class="loading">Error al cargar productos</p>';
+    }
+  }
+
+  (window as any).deleteProduct = async function(id: string) {
+    if (!confirm('¿Estás seguro de que quieres eliminar este producto?')) return;
+
+    try {
+      const response = await fetch(`/api/products/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        loadProducts();
+      }
+    } catch (error) {
+      console.error('Error deleting product:', error);
+    }
+  };
+</script>

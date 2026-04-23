@@ -1,0 +1,560 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getProductGroups, getProducts } from '../lib/supabase';
+
+const [allProducts, productGroups] = await Promise.all([
+  getProducts(),
+  getProductGroups(),
+]);
+
+const featuredProducts = allProducts.slice(0, 4);
+const totalProducts = allProducts.length;
+
+function getGroupDescription(groupName: string) {
+  const normalized = groupName.toLocaleLowerCase('es-ES');
+
+  if (normalized.includes('pendiente')) {
+    return 'Piezas ligeras y con mucha personalidad para regalar o llevar cada dia.';
+  }
+  if (normalized.includes('collar')) {
+    return 'Detalles delicados que elevan un look y guardan un recuerdo bonito.';
+  }
+  if (normalized.includes('pulsera')) {
+    return 'Disenos para regalar, combinar colores o crear una pieza con significado.';
+  }
+  if (normalized.includes('llavero')) {
+    return 'Pequenos mimos para agradecer, sorprender o tener un detalle especial.';
+  }
+
+  return `Coleccion artesanal de ${groupName.toLocaleLowerCase('es-ES')} preparada para lucir bien en el escaparate y vender con un pedido directo.`;
+}
+
+const categoryHighlights = productGroups.map((groupName) => ({
+  name: groupName,
+  description: getGroupDescription(groupName),
+  count: allProducts.filter((product) => product.category === groupName).length,
+}));
+
+const sellingPoints = [
+  {
+    title: 'Hecho a mano, una a una',
+    description: 'Cada pieza se prepara con cuidado, sin sensacion de fabrica ni produccion en cadena.',
+  },
+  {
+    title: 'Personalizacion real',
+    description: 'Color, estilo, idea, regalo o recuerdo: ajustamos el detalle a lo que imaginas.',
+  },
+  {
+    title: 'Compra directa y cercana',
+    description: 'Nada de pasos frios. Hablas directamente con Estela para resolver dudas y cerrar el pedido.',
+  },
+];
+
+const processSteps = [
+  {
+    title: 'Descubre o inspira',
+    description: 'Explora el catalogo o cuentanos tu idea si quieres algo mas personal.',
+  },
+  {
+    title: 'Define colores y estilo',
+    description: 'Ajustamos materiales, tonos, acabado y presupuesto contigo.',
+  },
+  {
+    title: 'Haz tu pedido directo',
+    description: 'Lo cierras por WhatsApp o email de forma sencilla y sin fricciones.',
+  },
+];
+
+const occasions = [
+  'Cumpleanos y regalos con historia',
+  'Detalles para invitadas, amigas o familia',
+  'Recuerdos para comuniones, bodas o eventos',
+  'Caprichos bonitos para el dia a dia',
+];
+---
+
+<Layout title="Los mimos de Estela - Artesania hecha para regalar y enamorar">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">Taller artesanal y encargos personalizados</p>
+      <h1>Joyitas y detalles hechos a mano para regalar algo con alma</h1>
+      <p class="hero-text">
+        Mimos de Estela convierte ideas bonitas en piezas artesanales que se sienten cercanas,
+        cuidadas y especiales. Aqui no vienes a comprar algo generico: vienes a encontrar un
+        detalle con intencion.
+      </p>
+
+      <div class="hero-metrics">
+        <div>
+          <strong>{totalProducts || 'Catalogo vivo'}</strong>
+          <span>{totalProducts ? 'productos en escaparate' : 'listo para seguir creciendo'}</span>
+        </div>
+        <div>
+          <strong>{productGroups.length || 'Grupos libres'}</strong>
+          <span>{productGroups.length ? 'grupos de producto disponibles' : 'puedes crear tus propias categorias'}</span>
+        </div>
+        <div>
+          <strong>Pedido directo</strong>
+          <span>contacto por WhatsApp o email</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/productos" class="hero-btn">Ver catalogo</a>
+        <a href="/contacto" class="hero-btn secondary">Quiero un encargo</a>
+      </div>
+    </div>
+
+    <aside class="hero-card">
+      <p class="card-kicker">Pensado para regalar bonito</p>
+      <h2>Un taller pequeno con una atencion muy cercana</h2>
+      <p>
+        Si tienes una fecha especial o una idea en mente, podemos adaptarla a tu estilo para que
+        no sea solo un producto: sea un recuerdo.
+      </p>
+      <ul>
+        {occasions.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <a href="/contacto">Hablar con Estela</a>
+    </aside>
+  </section>
+
+  <section class="selling-points">
+    {sellingPoints.map((point) => (
+      <article>
+        <h3>{point.title}</h3>
+        <p>{point.description}</p>
+      </article>
+    ))}
+  </section>
+
+  <section class="categories">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Colecciones</p>
+        <h2>Que puedes encontrar en Mimos de Estela</h2>
+      </div>
+      <a href="/productos">Ir al catalogo completo</a>
+    </div>
+
+    <div class="category-grid">
+      {categoryHighlights.map((category) => (
+        <article class="category-card">
+          <div class="category-top">
+            <h3>{category.name}</h3>
+            <span>{category.count || 'A medida'}</span>
+          </div>
+          <p>{category.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="featured">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Escaparate</p>
+        <h2>Productos destacados</h2>
+      </div>
+      <a href="/productos">Ver todos</a>
+    </div>
+
+    {
+      featuredProducts.length ? (
+        <div class="products-grid">
+          {featuredProducts.map((product) => (
+            <ProductCard {...product} />
+          ))}
+        </div>
+      ) : (
+        <div class="empty-showcase">
+          <div>
+            <h3>El escaparate esta listo para llenarse de piezas bonitas</h3>
+            <p>
+              La estructura ya esta preparada para mostrar productos y recibir pedidos. En cuanto
+              cargues las primeras fotos desde el panel admin, apareceran aqui.
+            </p>
+          </div>
+          <a href="/contacto">Mientras tanto, pedir un encargo</a>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="process">
+    <div class="section-head narrow">
+      <div>
+        <p class="eyebrow">Como funciona</p>
+        <h2>Comprar o encargar es muy sencillo</h2>
+      </div>
+    </div>
+    <div class="process-grid">
+      {processSteps.map((step, index) => (
+        <article class="process-card">
+          <span>{`0${index + 1}`}</span>
+          <h3>{step.title}</h3>
+          <p>{step.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="custom-cta">
+    <div>
+      <p class="eyebrow">Regalos con intencion</p>
+      <h2>Si no encuentras exactamente lo que imaginas, lo creamos contigo</h2>
+      <p>
+        Cuentanos estilo, colores, ocasion o idea general y te ayudamos a aterrizarla en una pieza
+        artesanal que encaje contigo o con la persona a la que quieres sorprender.
+      </p>
+    </div>
+    <div class="cta-actions">
+      <a href="/contacto" class="cta-primary">Encargar una pieza</a>
+      <a href="/productos" class="cta-secondary">Seguir viendo productos</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .hero-copy,
+  .hero-card,
+  .selling-points article,
+  .categories,
+  .featured,
+  .process,
+  .custom-cta {
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .hero-copy {
+    background:
+      radial-gradient(circle at top right, rgba(211, 162, 95, 0.18), transparent 24%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(250, 239, 231, 0.92));
+    border-radius: 1.8rem;
+    padding: 1.55rem;
+  }
+
+  .hero-eyebrow,
+  .eyebrow,
+  .card-kicker {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.76rem;
+    color: var(--color-brand-strong);
+    font-weight: 800;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 4.6rem);
+    margin: 0.55rem 0 0.75rem;
+    max-width: 12ch;
+  }
+
+  .hero-text {
+    max-width: 58ch;
+    font-size: 1.02rem;
+    line-height: 1.72;
+  }
+
+  .hero-metrics {
+    margin-top: 1.15rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .hero-metrics div {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(140, 70, 87, 0.1);
+    border-radius: 1rem;
+    padding: 0.8rem;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .hero-metrics strong {
+    color: #533541;
+    font-size: 0.96rem;
+  }
+
+  .hero-metrics span {
+    color: var(--color-muted);
+    font-size: 0.82rem;
+  }
+
+  .hero-actions,
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.15rem;
+  }
+
+  .hero-btn,
+  .cta-primary,
+  .cta-secondary,
+  .hero-card a,
+  .section-head a,
+  .empty-showcase a {
+    text-decoration: none;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+
+  .hero-btn,
+  .cta-primary {
+    background: linear-gradient(120deg, var(--color-brand), #c77284);
+    color: white;
+    padding: 0.72rem 1.08rem;
+    box-shadow: 0 14px 26px rgba(168, 92, 107, 0.22);
+  }
+
+  .hero-btn.secondary,
+  .cta-secondary {
+    color: var(--color-brand-strong);
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(140, 70, 87, 0.14);
+    padding: 0.72rem 1.08rem;
+  }
+
+  .hero-card {
+    background:
+      radial-gradient(circle at top left, rgba(168, 92, 107, 0.12), transparent 32%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 242, 233, 0.92));
+    border-radius: 1.8rem;
+    padding: 1.35rem;
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+  }
+
+  .hero-card h2 {
+    font-size: 2rem;
+  }
+
+  .hero-card ul {
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .hero-card li {
+    background: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(140, 70, 87, 0.08);
+    border-radius: 1rem;
+    padding: 0.68rem 0.78rem;
+    color: var(--color-ink-soft);
+  }
+
+  .hero-card a {
+    width: fit-content;
+    padding: 0.7rem 1rem;
+    color: #7f5630;
+    background: rgba(211, 162, 95, 0.2);
+    border: 1px solid rgba(127, 86, 48, 0.14);
+  }
+
+  .selling-points {
+    margin-top: 1.15rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .selling-points article {
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 1.2rem;
+    padding: 1.08rem;
+  }
+
+  .selling-points p {
+    margin-top: 0.45rem;
+  }
+
+  .categories,
+  .featured,
+  .process,
+  .custom-cta {
+    margin-top: 1.15rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 1.55rem;
+    padding: 1.25rem;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 0.95rem;
+  }
+
+  .section-head.narrow {
+    margin-bottom: 0.85rem;
+  }
+
+  .section-head a {
+    color: var(--color-brand-strong);
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  .section-head a:hover {
+    border-color: rgba(140, 70, 87, 0.24);
+  }
+
+  .category-grid,
+  .process-grid,
+  .products-grid {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .category-card {
+    background:
+      radial-gradient(circle at top right, rgba(211, 162, 95, 0.16), transparent 30%),
+      rgba(255, 248, 243, 0.9);
+    border: 1px solid rgba(140, 70, 87, 0.1);
+    border-radius: 1.2rem;
+    padding: 1rem;
+  }
+
+  .category-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+
+  .category-top span {
+    border-radius: 999px;
+    background: rgba(168, 92, 107, 0.1);
+    color: var(--color-brand-strong);
+    padding: 0.26rem 0.58rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+
+  .empty-showcase {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.15rem;
+    border-radius: 1.2rem;
+    background: linear-gradient(130deg, rgba(245, 234, 217, 0.9), rgba(242, 215, 219, 0.55));
+    border: 1px solid rgba(140, 70, 87, 0.1);
+  }
+
+  .empty-showcase h3 {
+    margin-bottom: 0.35rem;
+  }
+
+  .empty-showcase a {
+    white-space: nowrap;
+    padding: 0.7rem 1rem;
+    background: white;
+    color: var(--color-brand-strong);
+    border: 1px solid rgba(140, 70, 87, 0.14);
+  }
+
+  .process-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .process-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(252, 244, 237, 0.84));
+    border: 1px solid rgba(140, 70, 87, 0.1);
+    border-radius: 1.2rem;
+    padding: 1rem;
+  }
+
+  .process-card span {
+    display: inline-flex;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 999px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(168, 92, 107, 0.12);
+    color: var(--color-brand-strong);
+    font-weight: 800;
+    margin-bottom: 0.65rem;
+  }
+
+  .process-card p {
+    margin-top: 0.4rem;
+  }
+
+  .custom-cta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    background:
+      radial-gradient(circle at top left, rgba(168, 92, 107, 0.14), transparent 28%),
+      linear-gradient(120deg, rgba(255, 255, 255, 0.84), rgba(245, 234, 217, 0.9));
+  }
+
+  .custom-cta p:last-of-type {
+    margin-top: 0.45rem;
+    max-width: 62ch;
+  }
+
+  .hero-btn:hover,
+  .cta-primary:hover,
+  .cta-secondary:hover,
+  .hero-card a:hover,
+  .empty-showcase a:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 980px) {
+    .hero,
+    .custom-cta,
+    .empty-showcase {
+      grid-template-columns: 1fr;
+      display: grid;
+    }
+
+    .selling-points,
+    .process-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .section-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    h1 {
+      max-width: 100%;
+    }
+  }
+</style>

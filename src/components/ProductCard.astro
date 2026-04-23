@@ -1,0 +1,267 @@
+---
+interface Props {
+  title: string;
+  price: number;
+  image: string;
+  description: string;
+  category?: string;
+}
+
+const { title, price, image, description, category = 'Otros' } = Astro.props;
+const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER || '34600000000';
+const emailAddress = import.meta.env.PUBLIC_CONTACT_EMAIL || 'losmimosdeestela@gmail.com';
+const formattedPrice = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+}).format(price);
+const fallbackLetter = title.slice(0, 1).toUpperCase() || 'M';
+---
+
+<article
+  class="product-card"
+  data-title={title}
+  data-price={price}
+  data-category={category}
+  data-whatsapp={whatsappNumber}
+  data-email={emailAddress}
+>
+  <div class="media-wrap">
+    {
+      image ? (
+        <img src={image} alt={title} loading="lazy" />
+      ) : (
+        <div class="image-fallback" aria-hidden="true">
+          <span>{fallbackLetter}</span>
+        </div>
+      )
+    }
+    <div class="media-top">
+      <span class="category-badge">{category}</span>
+      <span class="handmade-badge">Hecho a mano</span>
+    </div>
+  </div>
+
+  <div class="product-info">
+    <div class="title-row">
+      <h3>{title}</h3>
+      <p class="price">{formattedPrice}</p>
+    </div>
+    <p class="description">{description}</p>
+    <p class="micro-copy">Compra directa por WhatsApp o email, sin carrito complicado.</p>
+    <div class="actions">
+      <button class="order-btn whatsapp-btn" data-order-whatsapp>
+        Reservar por WhatsApp
+      </button>
+      <button class="order-btn mail-btn" data-order-email>
+        Solicitar por email
+      </button>
+    </div>
+  </div>
+</article>
+
+<script>
+  const MIMOS_CONTACT_DEFAULTS = {
+    whatsappNumber: '34600000000',
+    contactEmail: 'losmimosdeestela@gmail.com',
+  };
+
+  async function getContactSettings() {
+    if (window.__mimosContactSettings) return window.__mimosContactSettings;
+    try {
+      const response = await fetch('/api/settings');
+      if (!response.ok) throw new Error('settings unavailable');
+      const settings = await response.json();
+      window.__mimosContactSettings = {
+        whatsappNumber: settings.whatsappNumber || MIMOS_CONTACT_DEFAULTS.whatsappNumber,
+        contactEmail: settings.contactEmail || MIMOS_CONTACT_DEFAULTS.contactEmail,
+      };
+    } catch {
+      window.__mimosContactSettings = MIMOS_CONTACT_DEFAULTS;
+    }
+    return window.__mimosContactSettings;
+  }
+
+  function createMessage(productName, productPrice) {
+    return `Hola Estela, me interesa este producto:%0A- ${productName}%0A- Precio: EUR ${Number(productPrice).toFixed(2)}%0A%0AQuiero mas informacion para hacer el pedido.`;
+  }
+
+  if (!window.__mimosOrderHandlerAttached) {
+    window.__mimosOrderHandlerAttached = true;
+    document.addEventListener('click', async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+
+      const whatsappButton = target.closest('[data-order-whatsapp]');
+      const emailButton = target.closest('[data-order-email]');
+      if (!whatsappButton && !emailButton) return;
+
+      const card = target.closest('.product-card');
+      if (!(card instanceof HTMLElement)) return;
+
+      const productName = card.dataset.title || 'Producto artesanal';
+      const productPrice = Number(card.dataset.price || 0);
+      const settings = await getContactSettings();
+      const whatsappNumber = settings.whatsappNumber || card.dataset.whatsapp || '';
+      const email = settings.contactEmail || card.dataset.email || '';
+      const encodedMessage = createMessage(productName, productPrice);
+
+      if (whatsappButton) {
+        window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+        return;
+      }
+
+      const subject = encodeURIComponent(`Pedido: ${productName}`);
+      const body = `Hola Estela,\n\nMe interesa el producto:\n- ${productName}\n- Precio: EUR ${productPrice.toFixed(2)}\n\nGracias.`;
+      window.location.href = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>
+
+<style>
+  .product-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 249, 244, 0.9));
+    border: 1px solid var(--color-border);
+    border-radius: 1.4rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: grid;
+  }
+
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px rgba(70, 36, 51, 0.16);
+    border-color: rgba(168, 92, 107, 0.24);
+  }
+
+  .media-wrap {
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+    background:
+      radial-gradient(circle at top left, rgba(168, 92, 107, 0.16), transparent 34%),
+      linear-gradient(135deg, #fbf1f0, #f4ece2);
+  }
+
+  .product-card img,
+  .image-fallback {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .image-fallback {
+    display: grid;
+    place-items: center;
+    color: rgba(140, 70, 87, 0.48);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem;
+  }
+
+  .media-top {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .category-badge,
+  .handmade-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.34rem 0.72rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    backdrop-filter: blur(12px);
+  }
+
+  .category-badge {
+    background: rgba(255, 244, 230, 0.88);
+    color: #8b5a2a;
+    border: 1px solid rgba(139, 90, 42, 0.12);
+  }
+
+  .handmade-badge {
+    background: rgba(255, 255, 255, 0.84);
+    color: var(--color-brand-strong);
+    border: 1px solid rgba(140, 70, 87, 0.12);
+  }
+
+  .product-info {
+    padding: 1.05rem;
+    display: grid;
+    gap: 0.52rem;
+  }
+
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    align-items: start;
+  }
+
+  .product-info h3 {
+    font-size: 1.5rem;
+  }
+
+  .description {
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 4.8em;
+  }
+
+  .price {
+    font-weight: 800;
+    color: var(--color-brand-strong);
+    font-size: 1rem;
+    white-space: nowrap;
+    margin-top: 0.2rem;
+  }
+
+  .micro-copy {
+    color: var(--color-muted);
+    font-size: 0.86rem;
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.18rem;
+  }
+
+  .order-btn {
+    border: 1px solid transparent;
+    border-radius: 0.95rem;
+    padding: 0.72rem 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+
+  .whatsapp-btn {
+    background: linear-gradient(120deg, #239f56, #31b665);
+    color: white;
+    box-shadow: 0 10px 18px rgba(35, 159, 86, 0.2);
+  }
+
+  .mail-btn {
+    background: rgba(168, 92, 107, 0.1);
+    color: var(--color-brand-strong);
+    border-color: rgba(140, 70, 87, 0.16);
+  }
+
+  .order-btn:hover {
+    transform: translateY(-1px);
+  }
+</style>

@@ -1,0 +1,1097 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Admin - Los mimos de Estela">
+  <section class="admin-page">
+    <div class="admin-intro">
+      <p class="eyebrow">Gestion interna</p>
+      <h1>Panel de administracion</h1>
+      <p>
+        Desde aqui se pueden gestionar productos, grupos del catalogo y datos de contacto sin tocar
+        el codigo.
+      </p>
+    </div>
+
+    <div id="loginCard" class="panel-card">
+      <h2>Acceso admin</h2>
+      <form id="loginForm" class="stack-form">
+        <label for="email">Email de admin</label>
+        <input id="email" name="email" type="email" required />
+
+        <label for="password">Contrasena</label>
+        <input id="password" name="password" type="password" required />
+
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+      <p id="loginStatus" class="status"></p>
+    </div>
+
+    <div id="dashboard" class="dashboard hidden">
+      <div class="dashboard-top">
+        <h2>Panel de administracion</h2>
+        <button id="logoutBtn" class="btn-ghost" type="button">Cerrar sesion</button>
+      </div>
+
+      <div class="menu-row">
+        <button id="menuProducts" class="menu-btn active" type="button">Productos</button>
+        <button id="menuGroups" class="menu-btn" type="button">Grupos</button>
+        <button id="menuContact" class="menu-btn" type="button">Contacto</button>
+      </div>
+
+      <div id="productsView" class="view-panel">
+        <div class="grid-layout">
+          <article class="panel-card">
+            <h3 id="formTitle">Anadir producto</h3>
+            <form id="productForm" class="stack-form">
+              <input id="editingId" type="hidden" />
+
+              <label for="productTitle">Titulo</label>
+              <input id="productTitle" name="title" type="text" required />
+
+              <label for="productPrice">Precio (EUR)</label>
+              <input id="productPrice" name="price" type="number" min="0" step="0.01" required />
+
+              <div class="inline-head">
+                <label for="productCategory">Grupo</label>
+                <button id="goToGroupsBtn" type="button" class="mini-link">Gestionar grupos</button>
+              </div>
+              <select id="productCategory" name="category" required></select>
+              <p class="field-help">
+                Crea primero los grupos que quieras usar: por ejemplo collares, pendientes o cualquier
+                otro nombre personalizado.
+              </p>
+
+              <label for="productImage">Imagen (URL opcional)</label>
+              <input id="productImage" name="image" type="url" placeholder="https://..." />
+
+              <div class="inline-head">
+                <label for="instagramUrl">URL de Instagram (opcional)</label>
+                <button id="useInstagramBtn" type="button" class="mini-link">
+                  Traer foto
+                </button>
+              </div>
+              <input
+                id="instagramUrl"
+                name="instagramUrl"
+                type="url"
+                placeholder="https://www.instagram.com/p/..."
+              />
+              <p class="field-help">
+                Si pegas un post o reel de Instagram, la web intentara sacar su foto y ponerla como
+                imagen del producto.
+              </p>
+
+              <label for="productFile">Subir foto del producto</label>
+              <input id="productFile" type="file" accept="image/*" />
+              <p class="field-help">Puedes subir una imagen desde el ordenador o pegar una URL publica.</p>
+
+              <img id="previewImage" class="preview hidden" alt="Previsualizacion" />
+
+              <label for="productDescription">Descripcion</label>
+              <textarea id="productDescription" name="description" rows="4" required></textarea>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="saveBtn">Guardar</button>
+                <button type="button" class="btn-ghost" id="cancelEditBtn">Cancelar edicion</button>
+              </div>
+            </form>
+            <p id="formStatus" class="status"></p>
+          </article>
+
+          <article class="panel-card">
+            <div class="card-head">
+              <h3>Listado</h3>
+              <span id="productCountBadge" class="pill muted-pill">0 productos</span>
+            </div>
+            <div id="productsList" class="product-list"></div>
+          </article>
+        </div>
+      </div>
+
+      <div id="groupsView" class="view-panel hidden">
+        <div class="grid-layout groups-layout">
+          <article class="panel-card">
+            <h3>Crear grupo</h3>
+            <form id="groupForm" class="stack-form">
+              <label for="groupName">Nombre del grupo</label>
+              <input
+                id="groupName"
+                name="groupName"
+                type="text"
+                placeholder="Ej: Anillos, Bolsitas regalo, Coleccion primavera"
+                required
+              />
+              <button type="submit" class="btn-primary">Crear grupo</button>
+            </form>
+            <p class="field-help">
+              Estos grupos apareceran luego en el selector de productos y tambien se usaran en la web
+              publica para filtrar el catalogo.
+            </p>
+            <p id="groupStatus" class="status"></p>
+          </article>
+
+          <article class="panel-card">
+            <div class="card-head">
+              <h3>Grupos disponibles</h3>
+              <span id="groupCountBadge" class="pill muted-pill">0 grupos</span>
+            </div>
+            <div id="groupsList" class="group-list"></div>
+          </article>
+        </div>
+      </div>
+
+      <div id="contactView" class="view-panel hidden">
+        <article class="panel-card contact-card">
+          <h3>Datos de contacto de la web</h3>
+          <p>Esto se usa para botones de WhatsApp y emails de pedido/contacto.</p>
+          <form id="contactSettingsForm" class="stack-form">
+            <label for="whatsappNumber">Telefono WhatsApp (solo numeros con prefijo)</label>
+            <input id="whatsappNumber" name="whatsappNumber" type="text" placeholder="34600000000" required />
+
+            <label for="contactEmail">Email receptor</label>
+            <input id="contactEmail" name="contactEmail" type="email" placeholder="losmimosdeestela@gmail.com" required />
+
+            <button type="submit" class="btn-primary">Guardar contacto</button>
+          </form>
+          <p id="contactStatus" class="status"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .admin-page {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .admin-intro {
+    background: linear-gradient(120deg, rgba(252, 149, 129, 0.18), rgba(21, 145, 142, 0.12));
+    border: 1px solid var(--color-border);
+    border-radius: 1.2rem;
+    padding: 1.1rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .panel-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.2rem;
+    padding: 1rem;
+    box-shadow: 0 14px 36px rgba(22, 24, 32, 0.08);
+  }
+
+  .dashboard {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .dashboard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .menu-row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .menu-btn {
+    border: 1px solid rgba(15, 125, 122, 0.2);
+    background: rgba(15, 125, 122, 0.08);
+    color: var(--color-brand-strong);
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .menu-btn.active {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: white;
+  }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .groups-layout {
+    align-items: start;
+  }
+
+  .stack-form {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  label {
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    margin-top: 0.2rem;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    padding: 0.6rem 0.75rem;
+    color: var(--color-ink);
+    font: inherit;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid rgba(15, 125, 122, 0.25);
+    border-color: var(--color-brand);
+  }
+
+  .preview {
+    width: 100%;
+    max-height: 140px;
+    object-fit: cover;
+    border-radius: 0.65rem;
+    margin-top: 0.2rem;
+    border: 1px solid var(--color-border);
+  }
+
+  .field-help {
+    color: var(--color-muted);
+    font-size: 0.84rem;
+    margin-top: -0.1rem;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.2rem;
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    border-radius: 999px;
+    border: none;
+    padding: 0.6rem 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background: rgba(15, 125, 122, 0.12);
+    color: var(--color-brand-strong);
+  }
+
+  .status {
+    min-height: 1.1rem;
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .product-list,
+  .group-list {
+    display: grid;
+    gap: 0.6rem;
+    max-height: 72vh;
+    overflow-y: auto;
+    padding-right: 0.1rem;
+  }
+
+  .product-row,
+  .group-row {
+    border: 1px solid var(--color-border);
+    border-radius: 0.9rem;
+    padding: 0.7rem;
+    display: grid;
+    gap: 0.35rem;
+    background: #fff;
+  }
+
+  .row-top,
+  .group-top,
+  .card-head,
+  .inline-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0.18rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(252, 149, 129, 0.2);
+    color: #9f4f43;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .muted-pill {
+    background: rgba(15, 125, 122, 0.12);
+    color: var(--color-brand-strong);
+  }
+
+  .row-image {
+    width: 100%;
+    max-height: 72px;
+    object-fit: cover;
+    border-radius: 0.6rem;
+    border: 1px solid var(--color-border);
+  }
+
+  .row-description,
+  .group-row p {
+    color: var(--color-muted);
+    font-size: 0.84rem;
+  }
+
+  .row-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .row-actions,
+  .group-actions {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .row-actions button,
+  .group-actions button {
+    flex: 1;
+    border: none;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.6rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-edit {
+    background: rgba(15, 125, 122, 0.15);
+    color: var(--color-brand-strong);
+  }
+
+  .btn-delete {
+    background: rgba(168, 46, 64, 0.14);
+    color: #8a1f33;
+  }
+
+  .btn-delete:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .contact-card p {
+    color: var(--color-ink-soft);
+    margin-bottom: 0.3rem;
+  }
+
+  .mini-link {
+    background: transparent;
+    border: none;
+    color: var(--color-brand-strong);
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  @media (max-width: 980px) {
+    .grid-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const loginCard = document.getElementById('loginCard');
+  const dashboard = document.getElementById('dashboard');
+  const loginForm = document.getElementById('loginForm');
+  const loginStatus = document.getElementById('loginStatus');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const menuProducts = document.getElementById('menuProducts');
+  const menuGroups = document.getElementById('menuGroups');
+  const menuContact = document.getElementById('menuContact');
+  const productsView = document.getElementById('productsView');
+  const groupsView = document.getElementById('groupsView');
+  const contactView = document.getElementById('contactView');
+
+  const productForm = document.getElementById('productForm');
+  const formStatus = document.getElementById('formStatus');
+  const formTitle = document.getElementById('formTitle');
+  const editingId = document.getElementById('editingId');
+  const saveBtn = document.getElementById('saveBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const productsList = document.getElementById('productsList');
+  const productCountBadge = document.getElementById('productCountBadge');
+  const goToGroupsBtn = document.getElementById('goToGroupsBtn');
+  const useInstagramBtn = document.getElementById('useInstagramBtn');
+
+  const groupForm = document.getElementById('groupForm');
+  const groupStatus = document.getElementById('groupStatus');
+  const groupsList = document.getElementById('groupsList');
+  const groupCountBadge = document.getElementById('groupCountBadge');
+
+  const contactSettingsForm = document.getElementById('contactSettingsForm');
+  const contactStatus = document.getElementById('contactStatus');
+
+  const productCategory = document.getElementById('productCategory');
+  const productImage = document.getElementById('productImage');
+  const instagramUrlInput = document.getElementById('instagramUrl');
+  const productFile = document.getElementById('productFile');
+  const previewImage = document.getElementById('previewImage');
+
+  let products = [];
+  let groups = [];
+
+  function setStatus(element, message, isError = false) {
+    if (!element) return;
+    element.textContent = message;
+    element.style.color = isError ? '#a82e40' : 'var(--color-muted)';
+  }
+
+  function showView(view) {
+    const isProducts = view === 'products';
+    const isGroups = view === 'groups';
+
+    productsView?.classList.toggle('hidden', !isProducts);
+    groupsView?.classList.toggle('hidden', !isGroups);
+    contactView?.classList.toggle('hidden', isProducts || isGroups);
+    menuProducts?.classList.toggle('active', isProducts);
+    menuGroups?.classList.toggle('active', isGroups);
+    menuContact?.classList.toggle('active', !isProducts && !isGroups);
+  }
+
+  async function checkSession() {
+    const response = await fetch('/api/admin/session');
+    const data = await response.json();
+    if (data.authenticated) {
+      showDashboard();
+      await Promise.all([loadProducts(), loadGroups(), loadContactSettings()]);
+    }
+  }
+
+  function showDashboard() {
+    loginCard?.classList.add('hidden');
+    dashboard?.classList.remove('hidden');
+  }
+
+  function showLogin() {
+    dashboard?.classList.add('hidden');
+    loginCard?.classList.remove('hidden');
+  }
+
+  function formatPrice(value) {
+    return `EUR ${Number(value).toFixed(2)}`;
+  }
+
+  function looksLikeInstagramUrl(value) {
+    return /https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\//i.test(
+      String(value || '').trim()
+    );
+  }
+
+  function productCountForGroup(groupName) {
+    return products.filter((product) => product.category === groupName).length;
+  }
+
+  function renderCategoryOptions(selectedValue = '') {
+    if (!(productCategory instanceof HTMLSelectElement)) return;
+
+    const availableGroups = [...groups];
+    if (selectedValue && !availableGroups.includes(selectedValue)) {
+      availableGroups.unshift(selectedValue);
+    }
+
+    productCategory.innerHTML = '';
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = availableGroups.length
+      ? 'Selecciona un grupo'
+      : 'Crea primero un grupo';
+    productCategory.appendChild(placeholder);
+
+    availableGroups.forEach((groupName) => {
+      const option = document.createElement('option');
+      option.value = groupName;
+      option.textContent = groupName;
+      productCategory.appendChild(option);
+    });
+
+    productCategory.disabled = availableGroups.length === 0;
+    productCategory.value = selectedValue || '';
+  }
+
+  function resetForm() {
+    productForm?.reset();
+    if (editingId) editingId.value = '';
+    if (formTitle) formTitle.textContent = 'Anadir producto';
+    if (saveBtn) saveBtn.textContent = 'Guardar';
+    previewImage?.classList.add('hidden');
+    if (previewImage) previewImage.src = '';
+    renderCategoryOptions();
+  }
+
+  function createProductRow(product) {
+    const row = document.createElement('div');
+    row.className = 'product-row';
+
+    const rowTop = document.createElement('div');
+    rowTop.className = 'row-top';
+
+    const title = document.createElement('strong');
+    title.textContent = product.title;
+
+    const category = document.createElement('span');
+    category.className = 'pill';
+    category.textContent = product.category || 'Sin grupo';
+
+    rowTop.append(title, category);
+
+    const price = document.createElement('p');
+    const priceValue = document.createElement('strong');
+    priceValue.textContent = formatPrice(product.price);
+    price.appendChild(priceValue);
+
+    const description = document.createElement('p');
+    description.className = 'row-description';
+    description.textContent = product.description;
+
+    const image = document.createElement('img');
+    image.className = 'row-image';
+    image.src = product.image;
+    image.alt = product.title;
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'btn-edit';
+    editBtn.dataset.editId = product.id;
+    editBtn.type = 'button';
+    editBtn.textContent = 'Editar';
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'btn-delete';
+    deleteBtn.dataset.deleteId = product.id;
+    deleteBtn.type = 'button';
+    deleteBtn.textContent = 'Eliminar';
+
+    actions.append(editBtn, deleteBtn);
+    row.append(rowTop, price, description, image, actions);
+    return row;
+  }
+
+  function renderProducts() {
+    if (!productsList) return;
+
+    productsList.innerHTML = '';
+    if (productCountBadge) {
+      productCountBadge.textContent = `${products.length} producto${products.length === 1 ? '' : 's'}`;
+    }
+
+    if (!Array.isArray(products) || products.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No hay productos cargados.';
+      productsList.appendChild(empty);
+      return;
+    }
+
+    products.forEach((product) => {
+      productsList.appendChild(createProductRow(product));
+    });
+  }
+
+  function createGroupRow(groupName) {
+    const row = document.createElement('div');
+    row.className = 'group-row';
+
+    const groupTop = document.createElement('div');
+    groupTop.className = 'group-top';
+
+    const title = document.createElement('strong');
+    title.textContent = groupName;
+
+    const count = document.createElement('span');
+    count.className = 'pill muted-pill';
+    const total = productCountForGroup(groupName);
+    count.textContent = `${total} producto${total === 1 ? '' : 's'}`;
+
+    groupTop.append(title, count);
+
+    const description = document.createElement('p');
+    description.textContent = total
+      ? 'Este grupo ya esta vinculado a productos del catalogo.'
+      : 'Puedes usarlo ya en el formulario de productos.';
+
+    const actions = document.createElement('div');
+    actions.className = 'group-actions';
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'btn-delete';
+    deleteBtn.dataset.deleteGroup = groupName;
+    deleteBtn.type = 'button';
+    deleteBtn.textContent = total ? 'En uso' : 'Eliminar';
+    deleteBtn.disabled = total > 0;
+
+    actions.append(deleteBtn);
+    row.append(groupTop, description, actions);
+    return row;
+  }
+
+  function renderGroups() {
+    if (!groupsList) return;
+
+    groupsList.innerHTML = '';
+    if (groupCountBadge) {
+      groupCountBadge.textContent = `${groups.length} grupo${groups.length === 1 ? '' : 's'}`;
+    }
+
+    if (!Array.isArray(groups) || groups.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Todavia no hay grupos creados.';
+      groupsList.appendChild(empty);
+      return;
+    }
+
+    groups.forEach((groupName) => {
+      groupsList.appendChild(createGroupRow(groupName));
+    });
+  }
+
+  async function uploadSelectedImage() {
+    const file = productFile?.files?.[0];
+    if (!file) return null;
+
+    setStatus(formStatus, 'Subiendo imagen...');
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch('/api/admin/upload-image', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.imageUrl) {
+      throw new Error(data.error || 'No se pudo subir la imagen.');
+    }
+
+    if (productImage instanceof HTMLInputElement) {
+      productImage.value = data.imageUrl;
+    }
+    return data.imageUrl;
+  }
+
+  async function resolveInstagramImageFromForm() {
+    const instagramFieldValue =
+      instagramUrlInput instanceof HTMLInputElement ? instagramUrlInput.value.trim() : '';
+    const imageFieldValue =
+      productImage instanceof HTMLInputElement ? productImage.value.trim() : '';
+    const instagramUrl = instagramFieldValue || (looksLikeInstagramUrl(imageFieldValue) ? imageFieldValue : '');
+    if (!instagramUrl) return null;
+
+    setStatus(formStatus, 'Obteniendo foto desde Instagram...');
+
+    const response = await fetch('/api/admin/instagram-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: instagramUrl }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.imageUrl) {
+      throw new Error(data.error || 'No se pudo obtener la foto desde Instagram.');
+    }
+
+    if (productImage instanceof HTMLInputElement) {
+      productImage.value = data.imageUrl;
+    }
+
+    if (instagramUrlInput instanceof HTMLInputElement && !instagramUrlInput.value.trim()) {
+      instagramUrlInput.value = instagramUrl;
+    }
+
+    if (previewImage instanceof HTMLImageElement) {
+      previewImage.src = data.imageUrl;
+      previewImage.classList.remove('hidden');
+    }
+
+    setStatus(formStatus, 'Foto de Instagram cargada correctamente.');
+    return data.imageUrl;
+  }
+
+  function fillForm(product) {
+    if (!(editingId instanceof HTMLInputElement)) return;
+    if (!(formTitle instanceof HTMLElement)) return;
+    if (!(saveBtn instanceof HTMLElement)) return;
+    if (!(previewImage instanceof HTMLImageElement)) return;
+
+    editingId.value = product.id;
+    formTitle.textContent = 'Editar producto';
+    saveBtn.textContent = 'Actualizar';
+
+    const titleInput = document.getElementById('productTitle');
+    const priceInput = document.getElementById('productPrice');
+    const imageInput = document.getElementById('productImage');
+    const descriptionInput = document.getElementById('productDescription');
+
+    if (titleInput instanceof HTMLInputElement) titleInput.value = product.title;
+    if (priceInput instanceof HTMLInputElement) priceInput.value = String(product.price);
+    if (imageInput instanceof HTMLInputElement) imageInput.value = product.image;
+    if (descriptionInput instanceof HTMLTextAreaElement) {
+      descriptionInput.value = product.description;
+    }
+
+    renderCategoryOptions(product.category);
+
+    if (product.image) {
+      previewImage.src = product.image;
+      previewImage.classList.remove('hidden');
+    }
+  }
+
+  async function loadContactSettings() {
+    const response = await fetch('/api/settings');
+    if (!response.ok) return;
+    const settings = await response.json();
+
+    const whatsappInput = document.getElementById('whatsappNumber');
+    const emailInput = document.getElementById('contactEmail');
+
+    if (whatsappInput instanceof HTMLInputElement) {
+      whatsappInput.value = settings.whatsappNumber || '';
+    }
+    if (emailInput instanceof HTMLInputElement) {
+      emailInput.value = settings.contactEmail || '';
+    }
+  }
+
+  async function loadProducts() {
+    const response = await fetch('/api/products');
+    products = await response.json();
+    renderProducts();
+    renderGroups();
+  }
+
+  async function loadGroups() {
+    const response = await fetch('/api/product-groups');
+    groups = await response.json();
+    renderCategoryOptions(
+      productCategory instanceof HTMLSelectElement ? productCategory.value : ''
+    );
+    renderGroups();
+  }
+
+  menuProducts?.addEventListener('click', () => showView('products'));
+  menuGroups?.addEventListener('click', () => showView('groups'));
+  menuContact?.addEventListener('click', () => showView('contact'));
+  goToGroupsBtn?.addEventListener('click', () => showView('groups'));
+
+  useInstagramBtn?.addEventListener('click', async () => {
+    try {
+      await resolveInstagramImageFromForm();
+    } catch (error) {
+      setStatus(
+        formStatus,
+        error instanceof Error ? error.message : 'No se pudo obtener la foto de Instagram.',
+        true
+      );
+    }
+  });
+
+  loginForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setStatus(loginStatus, 'Validando...');
+
+    const formData = new FormData(loginForm);
+    const payload = {
+      email: String(formData.get('email') || '').trim(),
+      password: String(formData.get('password') || ''),
+    };
+
+    const response = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      setStatus(loginStatus, 'Usuario o contrasena incorrectos.', true);
+      return;
+    }
+
+    loginForm.reset();
+    setStatus(loginStatus, '');
+    showDashboard();
+    showView('products');
+    await Promise.all([loadProducts(), loadGroups(), loadContactSettings()]);
+  });
+
+  logoutBtn?.addEventListener('click', async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    showLogin();
+    resetForm();
+    setStatus(formStatus, '');
+    setStatus(groupStatus, '');
+    setStatus(contactStatus, '');
+  });
+
+  groupForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setStatus(groupStatus, 'Creando grupo...');
+
+    const nameInput = document.getElementById('groupName');
+    const payload = {
+      name: nameInput instanceof HTMLInputElement ? nameInput.value.trim() : '',
+    };
+
+    const response = await fetch('/api/product-groups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      setStatus(groupStatus, data.error || 'No se pudo crear el grupo.', true);
+      return;
+    }
+
+    groupForm.reset();
+    setStatus(groupStatus, 'Grupo creado correctamente.');
+    await loadGroups();
+  });
+
+  groupsList?.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const deleteGroup = target.getAttribute('data-delete-group');
+    if (!deleteGroup) return;
+
+    const confirmed = window.confirm(`Vas a eliminar el grupo "${deleteGroup}". Continuar?`);
+    if (!confirmed) return;
+
+    const response = await fetch('/api/product-groups', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: deleteGroup }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      setStatus(groupStatus, data.error || 'No se pudo eliminar el grupo.', true);
+      return;
+    }
+
+    setStatus(groupStatus, 'Grupo eliminado.');
+    await loadGroups();
+  });
+
+  contactSettingsForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setStatus(contactStatus, 'Guardando contacto...');
+
+    const whatsappInput = document.getElementById('whatsappNumber');
+    const emailInput = document.getElementById('contactEmail');
+    const payload = {
+      whatsappNumber:
+        whatsappInput instanceof HTMLInputElement ? whatsappInput.value.trim() : '',
+      contactEmail: emailInput instanceof HTMLInputElement ? emailInput.value.trim() : '',
+    };
+
+    const response = await fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      setStatus(contactStatus, data.error || 'No se pudieron guardar los datos.', true);
+      return;
+    }
+
+    setStatus(contactStatus, 'Contacto actualizado correctamente.');
+  });
+
+  productFile?.addEventListener('change', () => {
+    const file = productFile.files?.[0];
+    if (!file || !(previewImage instanceof HTMLImageElement)) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      previewImage.src = reader.result;
+      previewImage.classList.remove('hidden');
+      setStatus(formStatus, 'Imagen lista para subir cuando guardes el producto.');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  productImage?.addEventListener('input', () => {
+    if (!(productImage instanceof HTMLInputElement)) return;
+    if (!(previewImage instanceof HTMLImageElement)) return;
+
+    const value = productImage.value.trim();
+    if (!value) {
+      previewImage.src = '';
+      previewImage.classList.add('hidden');
+      return;
+    }
+
+    previewImage.src = value;
+    previewImage.classList.remove('hidden');
+  });
+
+  productForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!(editingId instanceof HTMLInputElement)) return;
+
+    if (!groups.length) {
+      setStatus(
+        formStatus,
+        'Crea al menos un grupo antes de guardar productos.',
+        true
+      );
+      showView('groups');
+      return;
+    }
+
+    const titleInput = document.getElementById('productTitle');
+    const priceInput = document.getElementById('productPrice');
+    const imageInput = document.getElementById('productImage');
+    const descriptionInput = document.getElementById('productDescription');
+
+    const currentId = editingId.value;
+    const endpoint = currentId ? `/api/products/${currentId}` : '/api/products';
+    const method = currentId ? 'PUT' : 'POST';
+
+    try {
+      setStatus(formStatus, currentId ? 'Actualizando...' : 'Guardando...');
+
+      const uploadedImageUrl = await uploadSelectedImage();
+      const imageFieldValue =
+        imageInput instanceof HTMLInputElement ? imageInput.value.trim() : '';
+      const shouldResolveInstagram =
+        !uploadedImageUrl &&
+        (!imageFieldValue || looksLikeInstagramUrl(imageFieldValue));
+      const instagramImageUrl =
+        shouldResolveInstagram ? await resolveInstagramImageFromForm() : null;
+      const imageValue =
+        uploadedImageUrl ||
+        instagramImageUrl ||
+        (imageInput instanceof HTMLInputElement ? imageInput.value.trim() : '');
+
+      const payload = {
+        title: titleInput instanceof HTMLInputElement ? titleInput.value.trim() : '',
+        price: priceInput instanceof HTMLInputElement ? Number(priceInput.value) : NaN,
+        category:
+          productCategory instanceof HTMLSelectElement ? productCategory.value : '',
+        image: imageValue,
+        description:
+          descriptionInput instanceof HTMLTextAreaElement
+            ? descriptionInput.value.trim()
+            : '',
+      };
+
+      const response = await fetch(endpoint, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setStatus(formStatus, data.error || 'No se pudo guardar el producto.', true);
+        return;
+      }
+
+      setStatus(formStatus, currentId ? 'Producto actualizado.' : 'Producto creado.');
+      resetForm();
+      await Promise.all([loadProducts(), loadGroups()]);
+    } catch (error) {
+      setStatus(
+        formStatus,
+        error instanceof Error ? error.message : 'No se pudo guardar el producto.',
+        true
+      );
+    }
+  });
+
+  cancelEditBtn?.addEventListener('click', () => {
+    resetForm();
+    setStatus(formStatus, 'Edicion cancelada.');
+  });
+
+  productsList?.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const editId = target.getAttribute('data-edit-id');
+    if (editId) {
+      const product = products.find((item) => item.id === editId);
+      if (product) {
+        showView('products');
+        fillForm(product);
+      }
+      return;
+    }
+
+    const deleteId = target.getAttribute('data-delete-id');
+    if (!deleteId) return;
+
+    const confirmed = window.confirm('Vas a eliminar este producto. Continuar?');
+    if (!confirmed) return;
+
+    const response = await fetch(`/api/products/${deleteId}`, { method: 'DELETE' });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      setStatus(formStatus, data.error || 'No se pudo eliminar el producto.', true);
+      return;
+    }
+
+    setStatus(formStatus, 'Producto eliminado.');
+    if (editingId.value === deleteId) resetForm();
+    await Promise.all([loadProducts(), loadGroups()]);
+  });
+
+  renderCategoryOptions();
+
+  checkSession().catch(() => {
+    setStatus(loginStatus, 'No se pudo validar la sesion.', true);
+  });
+</script>

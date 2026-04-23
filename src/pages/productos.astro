@@ -1,0 +1,327 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getProductGroups, getProducts } from '../lib/supabase';
+
+const [products, productGroups] = await Promise.all([
+  getProducts(),
+  getProductGroups(),
+]);
+
+const totalProducts = products.length;
+
+function getGroupDescription(groupName: string) {
+  const normalized = groupName.toLocaleLowerCase('es-ES');
+
+  if (normalized.includes('pendiente')) {
+    return 'Detalles ligeros y con personalidad para regalo o para darte un mimo.';
+  }
+  if (normalized.includes('collar')) {
+    return 'Piezas delicadas para completar un look o guardar un recuerdo.';
+  }
+  if (normalized.includes('pulsera')) {
+    return 'Ideales para combinar, regalar o personalizar con significado.';
+  }
+  if (normalized.includes('llavero')) {
+    return 'Pequenos detalles artesanales para agradecer o sorprender.';
+  }
+
+  return `Piezas del grupo ${groupName.toLocaleLowerCase('es-ES')} listas para mostrarse y venderse con contacto directo.`;
+}
+
+const categoryStats = productGroups.map((groupName) => ({
+  name: groupName,
+  count: products.filter((product) => product.category === groupName).length,
+  description: getGroupDescription(groupName),
+}));
+---
+
+<Layout title="Productos - Los mimos de Estela">
+  <section class="products-page">
+    <header class="products-header">
+      <div>
+        <p class="eyebrow">Catalogo artesanal</p>
+        <h1>Productos para regalar, sorprender o darte un capricho bonito</h1>
+        <p>
+          Filtra por grupo y pide directamente por WhatsApp o email desde cada ficha. Si no ves
+          justo lo que imaginas, puedes encargarnos una version personalizada.
+        </p>
+      </div>
+
+      <aside class="header-side">
+        <div>
+          <strong>{totalProducts || 'Catalogo abierto'}</strong>
+          <span>{totalProducts ? 'piezas disponibles en web' : 'listo para nuevos productos'}</span>
+        </div>
+        <a class="contact-link" href="/contacto">Encargos personalizados</a>
+      </aside>
+    </header>
+
+    <div class="category-summary">
+      {categoryStats.map((category) => (
+        <article class="summary-card">
+          <div class="summary-top">
+            <h2>{category.name}</h2>
+            <span>{category.count}</span>
+          </div>
+          <p>{category.description}</p>
+        </article>
+      ))}
+    </div>
+
+    {
+      products.length ? (
+        <>
+          <div class="filters" id="filters">
+            <button type="button" class="filter-btn active" data-category="Todos">Todos</button>
+            {productGroups.map((groupName) => (
+              <button type="button" class="filter-btn" data-category={groupName}>{groupName}</button>
+            ))}
+          </div>
+
+          <div class="products-grid" id="products-grid">
+            {products.map((product) => (
+              <ProductCard {...product} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div class="empty-state">
+          <div>
+            <h2>El escaparate esta preparado para recibir nuevas piezas</h2>
+            <p>
+              Todavia no hay productos publicados, pero la web ya esta lista para vender en cuanto
+              subas fotos y fichas desde el panel de administracion.
+            </p>
+          </div>
+          <a href="/contacto">Solicitar un encargo personalizado</a>
+        </div>
+      )
+    }
+  </section>
+</Layout>
+
+<script>
+  const filterContainer = document.getElementById('filters');
+  const productsGrid = document.getElementById('products-grid');
+
+  if (filterContainer && productsGrid) {
+    const cards = Array.from(productsGrid.children);
+    const emptyState = document.createElement('p');
+    emptyState.textContent = 'No hay productos en este grupo.';
+    emptyState.style.color = 'var(--color-muted)';
+    emptyState.style.display = 'none';
+    emptyState.style.padding = '0.4rem 0.2rem';
+    productsGrid.after(emptyState);
+
+    filterContainer.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return;
+
+      const category = target.dataset.category || 'Todos';
+      document.querySelectorAll('.filter-btn').forEach((btn) => btn.classList.remove('active'));
+      target.classList.add('active');
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        if (!(card instanceof HTMLElement)) return;
+        const cardCategory = card.dataset.category || 'Otros';
+        const shouldShow = category === 'Todos' || cardCategory === category;
+        card.style.display = shouldShow ? '' : 'none';
+        if (shouldShow) visibleCount += 1;
+      });
+
+      emptyState.style.display = visibleCount ? 'none' : 'block';
+    });
+  }
+</script>
+
+<style>
+  .products-page {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .products-header,
+  .summary-card,
+  .filters,
+  .empty-state {
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .products-header {
+    background:
+      radial-gradient(circle at top right, rgba(211, 162, 95, 0.16), transparent 26%),
+      linear-gradient(130deg, rgba(255, 255, 255, 0.92), rgba(249, 239, 231, 0.88));
+    border-radius: 1.7rem;
+    padding: 1.3rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-brand-strong);
+    font-weight: 800;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.8vw, 3.5rem);
+    margin-top: 0.5rem;
+    max-width: 14ch;
+  }
+
+  .products-header p:last-child {
+    margin-top: 0.5rem;
+    max-width: 60ch;
+    line-height: 1.68;
+  }
+
+  .header-side {
+    min-width: 250px;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .header-side div {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(140, 70, 87, 0.1);
+    border-radius: 1rem;
+    padding: 0.95rem;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .header-side strong {
+    font-size: 1rem;
+    color: #533541;
+  }
+
+  .header-side span {
+    color: var(--color-muted);
+    font-size: 0.84rem;
+  }
+
+  .contact-link,
+  .empty-state a {
+    text-decoration: none;
+    color: white;
+    background: linear-gradient(120deg, var(--color-brand), #c77284);
+    border-radius: 999px;
+    padding: 0.72rem 1rem;
+    font-weight: 800;
+    width: fit-content;
+    box-shadow: 0 14px 28px rgba(168, 92, 107, 0.2);
+  }
+
+  .category-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .summary-card {
+    background: rgba(255, 255, 255, 0.84);
+    border-radius: 1.2rem;
+    padding: 1rem;
+  }
+
+  .summary-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+
+  .summary-top h2 {
+    font-size: 1.45rem;
+  }
+
+  .summary-top span {
+    border-radius: 999px;
+    background: rgba(168, 92, 107, 0.1);
+    color: var(--color-brand-strong);
+    padding: 0.24rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 999px;
+    padding: 0.45rem;
+    width: fit-content;
+  }
+
+  .filter-btn {
+    border: 1px solid rgba(140, 70, 87, 0.16);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-brand-strong);
+    padding: 0.48rem 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .filter-btn.active,
+  .filter-btn:hover {
+    background: var(--color-brand);
+    color: white;
+    border-color: var(--color-brand);
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .empty-state {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 1.4rem;
+    padding: 1.2rem;
+    background: linear-gradient(130deg, rgba(245, 234, 217, 0.88), rgba(242, 215, 219, 0.54));
+  }
+
+  .empty-state h2 {
+    margin-bottom: 0.35rem;
+  }
+
+  .contact-link:hover,
+  .empty-state a:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 860px) {
+    .products-header,
+    .empty-state {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .header-side {
+      width: 100%;
+    }
+
+    .filters {
+      width: 100%;
+      border-radius: 1rem;
+    }
+
+    h1 {
+      max-width: 100%;
+    }
+  }
+</style>
